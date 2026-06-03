@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="has-navbar-fixed-top" style="scroll-behavior:smooth;">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -84,10 +84,29 @@
     /* 调整 Bulma 控件的样式以适应浅色背景 */
     .button.is-primary { background:#4b8bff; border-color:#4b8bff; }
     .is-muted-note { font-size: .85rem; color:#777; }
+    #sec-abstract, #sec-methods, #sec-demos, #sec-bt, #sec-realworld {
+      scroll-margin-top: 3.25rem;
+    }
   </style>
 
 </head>
 <body>
+<nav class="navbar is-fixed-top is-white" role="navigation" aria-label="page sections" style="box-shadow:0 1px 4px rgba(0,0,0,0.1);">
+  <div class="container is-max-desktop" style="display:flex;align-items:stretch;width:100%;">
+    <div class="navbar-brand">
+      <span class="navbar-item" style="font-weight:700;color:#363636;letter-spacing:0.01em;">Video-to-BT</span>
+    </div>
+    <div class="navbar-menu is-active" style="flex-grow:1;box-shadow:none;">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#sec-abstract">Abstract</a>
+        <a class="navbar-item" href="#sec-methods">Methods</a>
+        <a class="navbar-item" href="#sec-demos">Human Demo</a>
+        <a class="navbar-item" href="#sec-bt">BT Visualizations</a>
+        <a class="navbar-item" href="#sec-realworld">Real World Demo</a>
+      </div>
+    </div>
+  </div>
+</nav>
   <main id="main-content">
   <section class="hero">
     <div class="hero-body">
@@ -179,7 +198,7 @@
     </div>
   </div>
 </section>
-<section class="section hero is-light">
+<section id="sec-abstract" class="section hero is-light">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
@@ -193,7 +212,7 @@
     </div>
   </div>
 </section>
-<section class="hero is-small">
+<section id="sec-methods" class="hero is-small">
   <div class="hero-body">
     <div class="container is-max-desktop">
       <div class="columns is-centered has-text-centered">
@@ -212,7 +231,7 @@
     </div>
   </div>
 </section>
-<section class="hero is-small is-light">
+<section id="sec-demos" class="hero is-small is-light">
   <div class="hero-body">
     <h2 class="title is-4 has-text-centered">Human Demonstration Examples</h2>
     <div class="container">
@@ -286,7 +305,7 @@
   });
 </script>
 
-<section class="hero is-small">
+<section id="sec-bt" class="hero is-small">
   <div class="hero-body">
     <h2 class="title is-4 has-text-centered">Behavior Tree Visualizations</h2>
     <div class="container">
@@ -440,7 +459,7 @@
     else img.addEventListener('load', applyTransform, { once: true });
   });
 </script>
-<section class="hero is-small is-light">
+<section id="sec-realworld" class="hero is-small is-light">
   <div class="hero-body">
     <h2 class="title is-4 has-text-centered">Real World Demo</h2>
     <div class="container is-max-desktop">
