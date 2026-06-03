@@ -185,7 +185,7 @@
       <div class="column is-four-fifths">
         <h2 class="title is-4">Abstract</h2>
         <div class="content has-text-justified">
-          <p>
+          <p style="line-height: 1.6;">
             Modern manufacturing demands robotic assembly systems with enhanced flexibility and reliability. However, traditional approaches often rely on programming tailored to each product by experts for fixed settings, which are inherently inflexible to product changes and lack the robustness to handle variations. As Behavior Trees (BTs) are increasingly used in robotics for their modularity and reactivity, we propose a novel hierarchical framework, Video-to-BT, that seamlessly integrates high-level cognitive planning with low-level reactive control, with BTs serving both as the structured output of planning and as the governing structure for execution. Our approach leverages a Vision-Language Model (VLM) to decompose human demonstration videos into subtasks, from which Behavior Trees are generated. During the execution, the planned BTs combined with real-time scene interpretation enable the system to operate reactively in the dynamic environment, while VLM-driven replanning is triggered upon execution failure. This closed-loop architecture ensures stability and adaptivity.  We validate our framework on real-world assembly tasks through a series of experiments, demonstrating high planning reliability, robust performance in long-horizon assembly tasks, and strong generalization across diverse and perturbed conditions.
           </p>
         </div>
@@ -194,15 +194,19 @@
   </div>
 </section>
 <section class="hero is-small">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-4">Pipeline overview</h2>
-        <div class="hero-body">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-4">Methods</h2>
           <img src="static/images/overview.svg" alt="Second research result visualization" loading="lazy"/>
-          <h2 class="subtitle has-text-centered">
-            Video-to-BT framework operates through the synergy of three core modules: Planning, Perception, and Execution.
-          </h2>
+          <div class="content has-text-justified" style="margin-top:1rem; font-size:0.93rem; line-height:1.65; color:#444;">
+            <p>The Video-to-BT framework consists of three tightly coupled modules — Planning, Perception, and Execution — forming a closed-loop system.</p>
+            <p><strong>Planning.</strong> A two-stage VLM pipeline is employed: Stage A interprets a human demonstration video to infer a sequence of subtasks along with inter-object constraints, while Stage B structures and compiles these subtasks into an executable Behavior Tree (BT), where each subtree is iteratively validated via a BT simulator. Human-in-the-loop (HITL) verification is embedded in both stages to ensure safety and reliability.</p>
+            <p><strong>Perception.</strong> The module maintains a real-time world state ω, which is modeled as a set of object properties and inter-object relations, by continuously performing object recognition and scene interpretation, enabling the system to track environmental changes caused by external disturbances.</p>
+            <p><strong>Execution.</strong> The module drives the BT by recursively propagating ticks in a depth-first, left-to-right order, dynamically scheduling low-level action primitives (e.g., grasping, assembling) based on the current world state. Upon detecting execution failure, the system automatically triggers VLM-driven replanning to refine the BT and recover from disturbances.</p>
+            <p>The tight coupling of these three modules forms a closed-loop architecture that integrates high-level cognitive planning with low-level reactive control, enabling robots to learn long-horizon assembly tasks from non-expert demonstration videos and execute them robustly in dynamic environments without extensive expert programming.</p>
+          </div>
         </div>
       </div>
     </div>
@@ -210,19 +214,10 @@
 </section>
 <section class="hero is-small is-light">
   <div class="hero-body">
-    <h2 class="title is-4 has-text-centered">Video Demonstrations</h2>
+    <h2 class="title is-4 has-text-centered">Human Demonstration Examples</h2>
     <div class="container">
-      <div class="columns is-centered">
-        <div class="column is-three-fifths">
-          <div class="video-container">
-            <video id="gallery-video" controls autoplay muted loop width="100%">
-              <source src="static/videos/en_0.mp4" type="video/mp4">
-              Your browser does not support the video tag.
-            </video>
-          </div>
-        </div>
-
-        <div class="column is-one-fifth">
+      <div class="columns is-centered" style="margin-bottom: 1rem;">
+        <div class="column is-narrow has-text-centered">
           <div class="field">
             <label class="label">Select a Video:</label>
             <div class="control">
@@ -237,6 +232,16 @@
                 </select>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+      <div class="columns is-centered">
+        <div class="column is-three-fifths">
+          <div class="video-container">
+            <video id="gallery-video" controls autoplay muted loop width="100%">
+              <source src="static/videos/en_0.mp4" type="video/mp4">
+              Your browser does not support the video tag.
+            </video>
           </div>
         </div>
       </div>
@@ -285,89 +290,160 @@
   <div class="hero-body">
     <h2 class="title is-4 has-text-centered">Behavior Tree Visualizations</h2>
     <div class="container">
-      <div class="columns is-centered">
-        <div class="column is-three-fifths">
-          <div class="image-container" id="panzoom-container">
-            <img src="static/images/bt1.svg" alt="Behavior Tree Visualization" id="gallery-image">
-          </div>
+      <div class="columns is-centered" style="align-items:center;">
+        <div class="column is-narrow has-text-centered">
+          <button id="bt-prev" class="button is-light is-medium">&#8249;</button>
         </div>
-
-        <div class="column is-one-fifth">
-          <div class="field">
-            <label class="label">Select a Behavior Tree:</label>
-            <div class="control">
-              <div class="select">
-                <select id="image-selector">
-                  <option value="0">bt1</option>
-                  <option value="1">bt2</option>
-                  <option value="2">bt3</option>
-                  <option value="3">bt4</option>
-                  <option value="4">bt5</option>
-                </select>
+        <div class="column is-three-fifths">
+          <div class="image-container" id="bt-container" style="position:relative;">
+            <p id="bt-caption" style="position:absolute;top:10px;left:0;right:0;text-align:center;font-size:0.95rem;font-weight:600;color:#333;z-index:10;pointer-events:none;"></p>
+            <img src="static/images/bt1.svg" alt="Behavior Tree Visualization" id="gallery-image">
+            <div style="position:absolute;bottom:10px;right:10px;display:flex;align-items:flex-end;gap:6px;z-index:10;">
+              <div style="display:grid;grid-template:repeat(3,28px)/repeat(3,28px);gap:3px;">
+                <span></span>
+                <button id="bt-up"    class="button is-small is-light">↑</button>
+                <span></span>
+                <button id="bt-left"  class="button is-small is-light">←</button>
+                <button id="bt-reset" class="button is-small is-light" title="Reset view">↺</button>
+                <button id="bt-right" class="button is-small is-light">→</button>
+                <span></span>
+                <button id="bt-down"  class="button is-small is-light">↓</button>
+                <span></span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:3px;">
+                <button id="bt-zoomin"  class="button is-small is-light">+</button>
+                <button id="bt-zoomout" class="button is-small is-light">−</button>
               </div>
             </div>
           </div>
+        </div>
+        <div class="column is-narrow has-text-centered">
+          <button id="bt-next" class="button is-light is-medium">&#8250;</button>
         </div>
       </div>
     </div>
   </div>
 </section>
-<script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
-
 <style>
   .image-container {
     border: 1px solid #dbdbdb;
     overflow: hidden;
-    cursor: grab;
-    height: 500px; /* Or set a height that suits your layout */
+    height: 500px;
   }
-
   #gallery-image {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transform-origin: center center;
+    user-select: none;
   }
 </style>
 
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const imageElement = document.getElementById('gallery-image');
-    const panzoomContainer = document.getElementById('panzoom-container');
-    const imageSelector = document.getElementById('image-selector');
+    const img       = document.getElementById('gallery-image');
+    const container = document.getElementById('bt-container');
 
-    // Add your image paths here
     const imagePaths = [
-      'static/images/bt1.svg', // Corresponds to option value 0
-      'static/images/bt2.svg', // Corresponds to option value 1
-      'static/images/bt3.svg', // Corresponds to option value 2
-      'static/images/bt4.svg', // Corresponds to option value 3
-      'static/images/bt5.svg'  // Corresponds to option value 4
+      'static/images/bt1.svg',
+      'static/images/bt2.svg',
+      'static/images/bt3.svg',
+      'static/images/bt4.svg',
+      'static/images/bt5.svg'
     ];
+    const imageCaptions = [
+      'BT1: Insert shaft1 into hole1',
+      'BT2: Insert gear1 into hole1',
+      'BT3: Engage compound_gear with shaft2',
+      'BT4: Insert shaft3 into hole3',
+      'BT5: Engage gear3 with shaft3'
+    ];
+    let currentIndex = 0;
 
-    // Initialize Panzoom
-    let panzoom = Panzoom(imageElement, {
-      maxScale: 5,
-      minScale: 1
+    function loadImage(idx) {
+      currentIndex = idx;
+      img.src = imagePaths[currentIndex];
+      scale = 1; panX = 0; panY = 0;
+      img.addEventListener('load', applyTransform, { once: true });
+      document.getElementById('bt-prev').disabled = currentIndex === 0;
+      document.getElementById('bt-next').disabled = currentIndex === imagePaths.length - 1;
+      document.getElementById('bt-caption').textContent = imageCaptions[currentIndex];
+    }
+
+    const MIN_SCALE = 1, MAX_SCALE = 5;
+    const ZOOM_FACTOR = 1.5, PAN_STEP = 80;
+    let scale = 1, panX = 0, panY = 0;
+
+    // Max pan in each direction, accounting for object-fit:contain letterboxing.
+    function getMaxPan() {
+      const cW = container.offsetWidth,  cH = container.offsetHeight;
+      const nW = img.naturalWidth  || cW, nH = img.naturalHeight || cH;
+      const fit = Math.min(cW / nW, cH / nH);
+      return {
+        maxX: Math.max(0, (nW * fit * scale - cW) / 2),
+        maxY: Math.max(0, (nH * fit * scale - cH) / 2)
+      };
+    }
+
+    function clamp() {
+      const { maxX, maxY } = getMaxPan();
+      panX = Math.max(-maxX, Math.min(maxX, panX));
+      panY = Math.max(-maxY, Math.min(maxY, panY));
+    }
+
+    function applyTransform() {
+      img.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      const { maxX, maxY } = getMaxPan();
+      // ↑/← scrolls the view up/left (panY/panX increases toward maxY/maxX).
+      // ↓/→ scrolls down/right (panY/panX decreases toward -maxY/-maxX).
+      document.getElementById('bt-up').disabled    = panY >= maxY;
+      document.getElementById('bt-down').disabled  = panY <= -maxY;
+      document.getElementById('bt-left').disabled  = panX >= maxX;
+      document.getElementById('bt-right').disabled = panX <= -maxX;
+      document.getElementById('bt-zoomin').disabled  = scale >= MAX_SCALE;
+      document.getElementById('bt-zoomout').disabled = scale <= MIN_SCALE;
+    }
+
+    document.getElementById('bt-up').addEventListener('click', () => {
+      panY += PAN_STEP; clamp(); applyTransform();
+    });
+    document.getElementById('bt-down').addEventListener('click', () => {
+      panY -= PAN_STEP; clamp(); applyTransform();
+    });
+    document.getElementById('bt-left').addEventListener('click', () => {
+      panX += PAN_STEP; clamp(); applyTransform();
+    });
+    document.getElementById('bt-right').addEventListener('click', () => {
+      panX -= PAN_STEP; clamp(); applyTransform();
+    });
+    document.getElementById('bt-reset').addEventListener('click', () => {
+      scale = 1; panX = 0; panY = 0; applyTransform();
+    });
+    document.getElementById('bt-zoomin').addEventListener('click', () => {
+      scale = Math.min(MAX_SCALE, scale * ZOOM_FACTOR); clamp(); applyTransform();
+    });
+    document.getElementById('bt-zoomout').addEventListener('click', () => {
+      scale = Math.max(MIN_SCALE, scale / ZOOM_FACTOR); clamp(); applyTransform();
     });
 
-    panzoomContainer.addEventListener('wheel', panzoom.zoomWithWheel);
-
-    // Handle image selection change
-    imageSelector.addEventListener('change', (event) => {
-      const selectedIndex = event.target.value;
-      if (imagePaths[selectedIndex]) {
-        // Change the image source
-        imageElement.src = imagePaths[selectedIndex];
-
-        // Reset the pan and zoom
-        panzoom.reset();
-      }
+    document.getElementById('bt-prev').addEventListener('click', () => {
+      if (currentIndex > 0) loadImage(currentIndex - 1);
     });
+    document.getElementById('bt-next').addEventListener('click', () => {
+      if (currentIndex < imagePaths.length - 1) loadImage(currentIndex + 1);
+    });
+
+    // initialise
+    document.getElementById('bt-prev').disabled = true;
+    document.getElementById('bt-caption').textContent = imageCaptions[0];
+    if (img.complete && img.naturalWidth) applyTransform();
+    else img.addEventListener('load', applyTransform, { once: true });
   });
 </script>
-<section class="section">
+<section class="hero is-small is-light">
+  <div class="hero-body">
+    <h2 class="title is-4 has-text-centered">Real World Demo</h2>
     <div class="container is-max-desktop">
-      <h2 class="title is-4">Real World Demo</h2>
 
       <div class="box">
         
@@ -416,7 +492,9 @@
 
       <p class="is-muted-note">The video is playing at three times the normal speed.</p>
     </div>
-  </section>
+    </div>
+  </div>
+</section>
 
   <script>
     // 确保这里的路径和标签与你的视频文件对应
